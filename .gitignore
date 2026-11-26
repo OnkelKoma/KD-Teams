@@ -1,0 +1,3 @@
+# Lokale filer der ikke skal på GitHub
+/kd_teams/
+*.zip
