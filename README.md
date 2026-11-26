@@ -1,133 +1,270 @@
 <div align="center">
 
-# kd_loadingscreen
+# 👥 KD-Teams
 
-**A clean, cinematic loading screen for FiveM.**
-Smooth transitions, a real progress bar, and one config file. Free and open source.
+**A free, lightweight team/party system for FiveM, with exports that other scripts can build on.**
 
-[Website](https://komadev.dk) · [Discord](https://discord.gg/komadev) · Made by **Koma Development**
+Create a team, invite players nearby or by server ID, and accept with **Y** or decline with **N** without opening a menu. Your teammates show up on the map and in a small on-screen list.
 
-![Preview](.github/preview.gif)
+![FiveM](https://img.shields.io/badge/FiveM-cerulean-f40552?style=flat-square)
+![Lua](https://img.shields.io/badge/Lua-5.4-2C2D72?style=flat-square&logo=lua)
+![QBox](https://img.shields.io/badge/QBox-supported-6c5ce7?style=flat-square)
+![QBCore](https://img.shields.io/badge/QBCore-supported-d63031?style=flat-square)
+![ESX](https://img.shields.io/badge/ESX-supported-0984e3?style=flat-square)
+![Standalone](https://img.shields.io/badge/Standalone-supported-636e72?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
-<sub>Full quality still: [preview.jpg](.github/preview.jpg)</sub>
+<img src="docs/images/preview.png" alt="The KD-Teams panel with a three-player team, the activity line and the on-screen member list" width="820">
+
+<sub>The team panel. Open it with <code>/hold</code> or <b>F7</b>.</sub>
 
 </div>
 
 ---
 
-## Features
+## ✨ Features
 
-- **Cinematic slideshow** with slow Ken Burns pan & zoom on every image
-- **4 transitions:** fade, zoom, diagonal wipe with a light streak, and blur. Pick one or let `mix` shuffle them
-- **Real loading progress** taken from the game's own loading events, smoothed so it never jumps or freezes
-- **Live status line** that shows what the game is doing ("Loading the map", "Joining the session" …)
-- **Personal welcome** with the player's name, plus the current player count
-- **Rotating tips card** with a timer bar
-- **Location captions** and clickable slide dots
-- **Website / Discord buttons** that open in the player's browser
-- **Optional background music** with a mute button (or press `Space`)
-- **Smooth fade-out** into the game instead of a hard cut
-- **Scales to any resolution**, from 1080p to 4K and ultrawide
-- **Works with ESX, QBCore, Qbox and standalone.** No dependencies.
-- Everything is configured in **one file**: `web/config.js`
-
-## Installation
-
-1. Download the latest release and put `kd_loadingscreen` in your `resources` folder.
-2. **Remove or stop any other loading screen** (for example `esx_loadingscreen` or `qb-loading`). Only one loading screen can be active.
-3. Add this to your `server.cfg`:
-   ```cfg
-   ensure kd_loadingscreen
-   ```
-4. Edit `web/config.js` with your server name, colours, images and links.
-5. Restart the server. Loading screen changes only show up for players who connect *after* the restart.
-
-> **Tip:** open `web/index.html` in your browser to preview your changes without joining the server. It runs a fake load so you can see everything move.
-
-## Configuration
-
-### `web/config.js` (the look)
-
-| Option | What it does |
-| --- | --- |
-| `serverName`, `tagline` | Headline and subtitle |
-| `logo` | Path to your logo, e.g. `img/logo.png`. Leave empty to use the `badge` text |
-| `accent` | Main colour as hex, e.g. `#ff6a3d` |
-| `slides` | Your background images, each with an optional `caption` and `sub` |
-| `slideDuration`, `transitionDuration` | Timing in milliseconds |
-| `transition` | `fade`, `zoom`, `wipe`, `blur` or `mix` |
-| `kenBurns`, `shuffle` | Pan/zoom effect, random slide order |
-| `tips`, `tipTitle`, `tipDuration` | Rotating tips. An empty list hides the card |
-| `links` | Buttons top-right. Icons: `web`, `discord`, `tiktok`, `youtube`, `store` |
-| `music` | Background music settings (see below) |
-| `welcome`, `welcomeFallback` | Welcome text. `{name}` becomes the player's name |
-| `showPlayerCount`, `showStatus`, `credit` | Toggle the online count, status line and credit |
-
-### `config.lua` (the behaviour)
-
-| Option | Default | What it does |
-| --- | --- | --- |
-| `Config.FadeOutTime` | `1200` | Length of the fade-out in ms |
-| `Config.FallbackSeconds` | `20` | Closes the screen this many seconds after the player is active, in case `playerSpawned` never fires. `0` disables it |
-| `Config.GameFadeIn` | `true` | Fades the game in from black afterwards |
-| `Config.Handover` | `true` | Sends the player's name and online count to the screen |
-
-### Adding your own images
-
-Drop your images in `web/img/` and list them under `slides` in `web/config.js`:
-
-```js
-slides: [
-    { src: 'img/my-shot.jpg', caption: 'Vinewood Hills', sub: 'Where the money lives' },
-],
-```
-
-Keep them around **1920×1080 JPGs at 200–500 KB** each. Players download the loading screen before anything else, so huge PNGs make it load slower.
-
-### Adding music
-
-1. Put an `.mp3` in `web/music/`, e.g. `web/music/music.mp3`.
-2. In `web/config.js`, set `music.enabled = true` and check that `music.file` matches the file name.
-
-Only use music you have the rights to.
-
-## How it closes
-
-The screen fades out when the player spawns (`playerSpawned`, which ESX, QBCore and spawnmanager all fire). If you use a custom spawn or character selector, you can close it yourself:
-
-```lua
--- client side
-TriggerEvent('kd_loadingscreen:close')
--- or
-exports.kd_loadingscreen:Close()
-```
-
-If nothing closes it, `Config.FallbackSeconds` takes over.
-
-## FAQ
-
-**The old loading screen still shows.** Another resource with `loadscreen` in its `fxmanifest.lua` is still running. Remove it from `server.cfg`.
-
-**My changes don't show up.** Restart the server and reconnect. Clearing the FiveM cache (`%localappdata%/FiveM/FiveM.app/data/cache`) can help too.
-
-**The player name says "Welcome to the city".** The name comes from the server during connect. Make sure `Config.Handover = true` and that the resource is started (`ensure`), not only present.
-
-**Stuck on the loading screen after spawning.** Your spawn system probably doesn't fire `playerSpawned`. Call `TriggerEvent('kd_loadingscreen:close')` after your character has spawned, or lower `Config.FallbackSeconds`.
-
-## Support
-
-Questions, bugs or ideas? Join the [Discord](https://discord.gg/komadev) or open an issue.
-
-## License
-
-[MIT](LICENSE). Free to use, modify and share. Keeping the small credit on screen (`credit: true`) is appreciated but not required.
-
-The included screenshots are from GTA V and are only meant as examples. Swap them for your own server's shots.
+- **Invite without menus.** Invite a player from the nearby list or by server ID. They get a prompt and answer with **Y** or **N**. The keys only do something while an invite or ready check is waiting, so they never get in the way.
+- **Leader tools:** kick members, hand over leadership, rename the team, pick a team colour, or disband the team.
+- **Ready checks.** Other scripts can ask the whole team "Ready?" and get each member's answer back in a callback. [KD Jobs Bundle](https://komadev.dk) uses this before a job starts.
+- **Teammates on the map,** with heading, coloured blips and their names in the map legend.
+- **Small on-screen member list** with health and distance. Each player can turn it on or off in the panel.
+- **Activity line.** Scripts can show what the team is doing, e.g. *"Electrician · Service route"*.
+- **Team locking.** Lock a team during a job so no new members can join halfway through.
+- **Character names** from ESX, QBCore or Qbox are used automatically. Standalone falls back to the FiveM name.
+- **Server-side logic.** Leadership, team size, invite distance and timeouts are all checked on the server.
+- **No database.** Teams live in memory and are cleaned up when players leave.
+- **Locales:** English and Danish included.
 
 ---
 
+## 📦 Requirements
+
+| | |
+|---|---|
+| **Required** | [ox_lib](https://github.com/overextended/ox_lib) |
+| **Server** | OneSync enabled |
+| **Optional** | [qbx_core](https://github.com/Qbox-project/qbx_core) · [qb-core](https://github.com/qbcore-framework/qb-core) · [es_extended](https://github.com/esx-framework/esx_core), only for character names |
+
+---
+
+## 🚀 Installation
+
+1. **Download** the [latest release](../../releases/latest) and extract it.
+2. Rename the folder to `kd_teams` if needed and drop it into your `resources` folder.
+3. Add it to your `server.cfg` **after** `ox_lib` (and your framework, if you use one):
+   ```cfg
+   ensure ox_lib
+   ensure kd_teams
+   ```
+4. Restart your server and open the panel with `/hold` or **F7**.
+
+> [!NOTE]
+> The resource folder must be named `kd_teams`, because other scripts call `exports.kd_teams`.
+
+---
+
+## 🎮 Usage
+
+| Action | Default |
+|---|---|
+| Open / close the panel | `/hold` or **F7** |
+| Accept an invite or ready check | **Y** |
+| Decline an invite or ready check | **N** |
+
+Players can change all three keys in **Settings → Key Bindings → FiveM**.
+
+---
+
+## ⚙️ Configuration
+
+Everything is in [`config.lua`](config.lua).
+
+```lua
+Config.Locale = 'en'                 -- 'en' | 'da'
+
+Config.Command    = 'hold'           -- command that opens the panel
+Config.OpenKey    = 'F7'             -- '' = no default key
+Config.AcceptKey  = 'Y'
+Config.DeclineKey = 'N'
+
+Config.MaxMembers     = 4            -- including the leader
+Config.InviteTimeout  = 30           -- seconds
+Config.NearbyDistance = 10.0         -- range of the "players nearby" list
+Config.InviteById     = true         -- allow inviting by server ID (any distance)
+Config.NameMaxLength  = 24
+Config.ReadyCheckTime = 20           -- seconds
+
+Config.SyncInterval = 2000           -- ms between position updates (blips + HUD)
+```
+
+### Blips
+
+```lua
+Config.Blips = {
+    enabled  = true,
+    sprite   = 1,
+    color    = 3,      -- https://docs.fivem.net/docs/game-references/blips/
+    scale    = 0.8,
+    showName = true,   -- show the member's name in the map legend
+}
+```
+
+### Member list on screen
+
+```lua
+Config.MemberHud = {
+    enabled  = true,
+    position = 'left',   -- 'left' | 'right'
+}
+```
+
+### Team colours
+
+```lua
+Config.Colors = { '#4f8cff', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#14b8a6', '#ec4899', '#eab308' }
+```
+
+---
+
+## 🔌 API
+
+KD-Teams is built so other scripts can use it for jobs, heists, races or anything else played in a group.
+
+### Server exports
+
+```lua
+-- Team of a player, or nil
+-- { id, name, color, leader, activity, locked, members = {{ id, name, leader }}, memberIds = { src, ... } }
+local team = exports.kd_teams:GetPlayerTeam(source)
+
+exports.kd_teams:GetPlayerTeamId(source)
+exports.kd_teams:GetTeam(teamId)
+exports.kd_teams:GetTeamMembers(teamId)      -- { src, src, ... }
+exports.kd_teams:GetTeamLeader(teamId)
+exports.kd_teams:IsTeamLeader(source)
+exports.kd_teams:IsInSameTeam(a, b)
+
+-- Show what the team is doing in the panel (nil clears it)
+exports.kd_teams:SetTeamActivity(teamId, 'Electrician · Service route')
+
+-- Stop new members from joining, e.g. while a job is running
+exports.kd_teams:SetTeamLocked(teamId, true)
+
+-- Notify every member
+exports.kd_teams:NotifyTeam(teamId, 'The van is ready', 'success')
+```
+
+### Ready check
+
+```lua
+exports.kd_teams:RequestReadyCheck(teamId, 'Ready for the heist?', 20, function(answers)
+    -- answers = { [src] = true | false }
+    for src, ready in pairs(answers) do
+        if not ready then return end
+    end
+    -- everyone is ready, start the job
+end)
+```
+
+The leader is counted as ready automatically. Members who don't answer before the timeout count as `false`.
+
+### Server event
+
+```lua
+AddEventHandler('kd_teams:server:changed', function(teamId, reason, src)
+    -- reason: 'created' | 'joined' | 'left' | 'kicked' | 'leader' | 'disbanded'
+end)
+```
+
+### Client exports & event
+
+```lua
+local team = exports.kd_teams:GetTeam()     -- team table or nil
+exports.kd_teams:IsInTeam()
+exports.kd_teams:IsLeader()
+exports.kd_teams:OpenPanel()
+
+AddEventHandler('kd_teams:client:changed', function(team)
+    -- team is nil when the player left or the team was disbanded
+end)
+```
+
+### Example: only let teams start a job
+
+```lua
+RegisterNetEvent('myjob:start', function()
+    local src = source
+    local team = exports.kd_teams:GetPlayerTeam(src)
+    if not team or team.leader ~= src then return end
+
+    exports.kd_teams:RequestReadyCheck(team.id, 'Start the job?', 20, function(answers)
+        for _, ready in pairs(answers) do
+            if not ready then
+                return exports.kd_teams:NotifyTeam(team.id, 'Not everyone is ready', 'error')
+            end
+        end
+        exports.kd_teams:SetTeamLocked(team.id, true)
+        exports.kd_teams:SetTeamActivity(team.id, 'My job')
+        -- ...
+    end)
+end)
+```
+
+---
+
+## 🧪 Structure
+
+```
+kd_teams/
+├── client/      panel, key mappings, blips, member list
+├── locales/     da, en
+├── server/      team logic, validation, exports, position sync
+├── shared/      locale helper
+├── web/         NUI (vanilla JS/CSS, no build step)
+└── config.lua
+```
+
+Want a new language? Copy `locales/en.lua` to `locales/xx.lua`, translate it, and set `Config.Locale = 'xx'`.
+
+---
+
+## ❓ FAQ
+
+<details>
+<summary><b>Do teams survive a restart?</b></summary>
+
+No. Teams only live in memory while the server runs. That is on purpose, since a party is something you make for the session you're playing.
+</details>
+
+<details>
+<summary><b>Pressing Y or N does something else on my server</b></summary>
+
+KD-Teams only reacts to Y and N while an invite or ready check is waiting. If another script uses the same keys, change the defaults in `config.lua`, or let players rebind them under Key Bindings → FiveM.
+</details>
+
+<details>
+<summary><b>Members show their Steam/FiveM name instead of their character name</b></summary>
+
+Character names come from ESX, QBCore or Qbox. Make sure your framework starts **before** `kd_teams`. Names are refreshed when a character loads.
+</details>
+
+<details>
+<summary><b>Can I use it without a framework?</b></summary>
+
+Yes. Only `ox_lib` and OneSync are required.
+</details>
+
+---
+
+## 📝 License
+
+[MIT](LICENSE). Use it, modify it, ship it. Credit is appreciated but not required.
+
 <div align="center">
 
-Made with ❤️ by **[Koma Development](https://komadev.dk)**
+If you like it, a ⭐ on GitHub is much appreciated!
+
+<sub>Made by <a href="https://komadev.dk">Koma Development</a> · <a href="https://discord.gg/komadev">discord.gg/komadev</a></sub>
 
 </div>
